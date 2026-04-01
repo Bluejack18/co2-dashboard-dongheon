@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>정보 | CO₂ 저감 시뮬레이션</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #1a1d24;
+            --card-bg-color: #252a33;
+            --text-color: #e0e0e0;
+            --header-color: #ffffff;
+            --primary-color: #00aaff;
+            --border-color: #3a414d;
+            --shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 960px;
+            display: grid;
+            gap: 24px;
+        }
+
+        .card {
+            background-color: var(--card-bg-color);
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .header-card {
+            text-align: center;
+            border-bottom: 3px solid var(--primary-color);
+            background: linear-gradient(145deg, #2c3e50, #34495e);
+        }
+
+        .header-card h1 {
+            margin: 0;
+            color: var(--header-color);
+        }
+
+        .nav-card {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .nav-card a {
+            color: var(--text-color);
+            text-decoration: none;
+            font-weight: 700;
+            padding: 10px 15px;
+            border-radius: 8px;
+        }
+
+        .nav-card a:hover {
+            background-color: var(--primary-color);
+            color: #1a1d24;
+        }
+
+        .nav-card a.active {
+            background-color: var(--primary-color);
+            color: #1a1d24;
+        }
+
+        h2 {
+            color: #ffffff;
+            margin-top: 0;
+        }
+
+        p {
+            line-height: 1.85;
+            margin-bottom: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card header-card">
+            <h1>CO₂ 저감 시뮬레이션 안내</h1>
+        </div>
+
+        <div class="card nav-card">
+            <a href="./index.html">대시보드</a>
+            <a href="./info.html" class="active">정보</a>
+        </div>
+
+        <div class="card">
+            <h2>이 사이트는 무엇을 보여주나요?</h2>
+            <p>
+                이 페이지는 나무 식재 수를 입력했을 때 대기 중 이산화탄소 농도 변화가
+                시나리오별로 어떻게 달라질 수 있는지를 시각적으로 보여주는 보기 전용 대시보드입니다.
+            </p>
+            <p>
+                사용자는 입력값을 바꿔 시뮬레이션을 실행할 수 있지만,
+                사이트 원본 데이터나 페이지 내용을 저장하거나 수정할 수는 없습니다.
+            </p>
+        </div>
+
+        <div class="card">
+            <h2>사용 방법</h2>
+            <p>
+                메인 페이지에서 나무 수를 입력한 뒤 ‘효과 적용’을 누르면
+                해당 수치가 그래프 계산에 반영됩니다.
+            </p>
+            <p>
+                이후 ‘시나리오 시작’을 누르면 연도별 CO₂ 농도 변화가 애니메이션으로 표시됩니다.
+            </p>
+        </div>
+
+        <div class="card">
+            <h2>참고</h2>
+            <p>
+                이 사이트는 교육 및 시각화 목적의 공개 페이지입니다.
+                사용자가 사이트 구조를 바꾸거나 데이터를 업로드하는 기능은 포함되어 있지 않습니다.
+            </p>
+        </div>
+    </div>
+</body>
+</html>

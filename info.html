@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CO₂ 저감 시뮬레이션 대시보드</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-color: #1a1d24;
+            --card-bg-color: #252a33;
+            --text-color: #e0e0e0;
+            --header-color: #ffffff;
+            --primary-color: #00aaff;
+            --secondary-color: #00ffaa;
+            --tertiary-color: #ff00aa;
+            --border-color: #3a414d;
+            --shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .dashboard {
+            width: 100%;
+            max-width: 1200px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+
+        .card {
+            background-color: var(--card-bg-color);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .header-card {
+            text-align: center;
+            border-bottom: 3px solid var(--primary-color);
+            background: linear-gradient(145deg, #2c3e50, #34495e);
+        }
+
+        .header-card h1 {
+            margin: 0;
+            color: var(--header-color);
+            font-size: 2.2em;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .header-card p {
+            margin-top: 10px;
+            color: #cfd8dc;
+            font-size: 1em;
+        }
+
+        .nav-card {
+            padding: 15px 30px;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .nav-card a {
+            color: var(--text-color);
+            text-decoration: none;
+            font-size: 1.05em;
+            font-weight: 700;
+            padding: 10px 15px;
+            border-radius: 8px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .nav-card a:hover {
+            background-color: var(--primary-color);
+            color: var(--bg-color);
+        }
+
+        .nav-card a.active {
+            background-color: var(--primary-color);
+            color: var(--bg-color);
+            box-shadow: 0 0 10px rgba(0, 170, 255, 0.5);
+        }
+
+        .controls-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 0 15px 0;
+            color: var(--header-color);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+            width: 100%;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .card-header h2, .card-header h3 {
+            margin: 0;
+            font-size: 1.4em;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        input[type="text"] {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 1em;
+            padding: 12px 18px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            border-radius: 8px;
+            width: 260px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 170, 255, 0.3);
+        }
+
+        button {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 1em;
+            font-weight: 700;
+            padding: 12px 30px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s;
+            border: none;
+            color: #1a1d24;
+        }
+
+        #calculateButton {
+            background-color: var(--secondary-color);
+        }
+
+        #calculateButton:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 255, 170, 0.2);
+        }
+
+        #startButton {
+            background-color: var(--primary-color);
+        }
+
+        #startButton:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 170, 255, 0.2);
+        }
+
+        button:disabled {
+            background-color: #555;
+            color: #999;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        #resultText {
+            font-size: 1em;
+            color: var(--secondary-color);
+            font-weight: 700;
+            min-height: 24px;
+            text-align: center;
+        }
+
+        .guide-text {
+            color: #b0bec5;
+            font-size: 0.95em;
+            text-align: center;
+            line-height: 1.7;
+            margin-top: -5px;
+        }
+
+        .chart-card {
+            padding-top: 40px;
+            min-height: 500px;
+        }
+
+        .footer-note {
+            text-align: center;
+            color: #90a4ae;
+            font-size: 0.9em;
+            line-height: 1.7;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 12px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .header-card h1 {
+                font-size: 1.6em;
+            }
+
+            input[type="text"] {
+                width: 100%;
+                max-width: 320px;
+            }
+
+            .chart-card {
+                min-height: 380px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <div class="card header-card">
+            <h1>CO₂ 저감 시뮬레이션 대시보드</h1>
+            <p>나무 식재 수에 따른 대기 중 CO₂ 농도 변화를 시나리오별로 시각화합니다.</p>
+        </div>
+
+        <div class="card nav-card">
+            <a href="./" class="active">대시보드</a>
+            <a href="./info.html">정보</a>
+        </div>
+
+        <div class="card controls-card">
+            <div class="card-header">
+                <h2>시뮬레이션 설정</h2>
+            </div>
+
+            <p class="guide-text">
+                예시 입력: 100억, 5조, 1500000<br>
+                입력한 나무 수를 기준으로 연간 CO₂ 저감 효과를 반영합니다.
+            </p>
+
+            <div class="input-group">
+                <input type="text" id="treeInput" placeholder="예: 100억, 5조" min="0">
+                <button id="calculateButton">효과 적용</button>
+            </div>
+
+            <p id="resultText"></p>
+
+            <button id="startButton">▶ 시나리오 시작</button>
+        </div>
+
+        <div class="card chart-card">
+            <canvas id="co2Chart"></canvas>
+        </div>
+
+        <div class="card footer-note">
+            본 페이지는 보기 전용 공개 웹페이지입니다. <br>
+            사용자는 시뮬레이션을 실행할 수 있지만, 사이트 내용 자체를 수정하거나 저장할 수는 없습니다.
+        </div>
+    </div>
+
+    <script>
+        function parseNumberWithUnits(str) {
+            if (!str) return 0;
+            let numStr = String(str).trim().replace(/,/g, '');
+            let total = 0;
+            const units = { '조': 1e12, '억': 1e8, '만': 1e4 };
+            const unitOrder = ['조', '억', '만'];
+
+            for (const unit of unitOrder) {
+                const parts = numStr.split(unit);
+                if (parts.length > 1) {
+                    const val = parseFloat(parts[0]);
+                    if (!isNaN(val)) {
+                        total += val * units[unit];
+                        numStr = parts[1] || '';
+                    }
+                }
+            }
+
+            if (numStr) {
+                const remainingVal = parseFloat(numStr);
+                if (!isNaN(remainingVal)) {
+                    total += remainingVal;
+                }
+            }
+
+            return total;
+        }
+
+        function formatToScientific(num) {
+            if (num === 0) return '0';
+            const parts = num.toExponential(2).split('e');
+            const mantissa = parts[0];
+            const exponent = parseInt(parts[1], 10);
+            if (exponent === 0) return mantissa;
+            return `${mantissa} × 10<sup>${exponent}</sup>`;
+        }
+
+        const CO2_PER_TREE_TONS = 0.022;
+        const TONS_PER_PPM = 7.8e9;
+
+        const fullLabels = Array.from({ length: 81 }, (_, i) => 2020 + i);
+
+        function interpolate(data) {
+            const yearlyData = [];
+            for (let i = 0; i < data.length - 1; i++) {
+                const startValue = data[i];
+                const endValue = data[i + 1];
+                const diff = (endValue - startValue) / 10;
+                for (let j = 0; j < 10; j++) {
+                    yearlyData.push(startValue + diff * j);
+                }
+            }
+            yearlyData.push(data[data.length - 1]);
+            return yearlyData;
+        }
+
+        const originalData = {
+            ssp1_2_6: interpolate([415, 430, 440, 445, 450, 448, 445, 442, 446]),
+            ssp2_4_5: interpolate([415, 435, 460, 485, 510, 535, 560, 580, 603]),
+            ssp5_8_5: interpolate([415, 450, 500, 570, 620, 710, 800, 950, 1135])
+        };
+
+        let activeData = JSON.parse(JSON.stringify(originalData));
+
+        const ctx = document.getElementById('co2Chart').getContext('2d');
+        const co2Chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [
+                    {
+                        label: 'SSP1-2.6 (지속가능 발전)',
+                        data: [],
+                        borderColor: '#00aaff',
+                        backgroundColor: 'rgba(0, 170, 255, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 0
+                    },
+                    {
+                        label: 'SSP2-4.5 (중간 시나리오)',
+                        data: [],
+                        borderColor: '#00ffaa',
+                        backgroundColor: 'rgba(0, 255, 170, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 0
+                    },
+                    {
+                        label: 'SSP5-8.5 (고탄소 시나리오)',
+                        data: [],
+                        borderColor: '#ff00aa',
+                        backgroundColor: 'rgba(255, 0, 170, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 0
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: { duration: 0 },
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: '#e0e0e0',
+                            font: { size: 14 }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        display: true,
+                        title: {
+                            display: true,
+                            text: '연도',
+                            color: '#e0e0e0'
+                        },
+                        ticks: { color: '#e0e0e0' },
+                        grid: { color: '#3a414d' }
+                    },
+                    y: {
+                        display: true,
+                        title: {
+                            display: true,
+                            text: 'CO₂ 농도 (ppm)',
+                            color: '#e0e0e0'
+                        },
+                        min: 0,
+                        max: 1250,
+                        ticks: { color: '#e0e0e0' },
+                        grid: { color: '#3a414d' }
+                    }
+                }
+            }
+        });
+
+        const calculateButton = document.getElementById('calculateButton');
+        const startButton = document.getElementById('startButton');
+        const treeInput = document.getElementById('treeInput');
+        const resultText = document.getElementById('resultText');
+
+        let animationInterval = null;
+        let currentYearIndex = 0;
+
+        function updateChartTo(index) {
+            co2Chart.data.labels = fullLabels.slice(0, index + 1);
+            co2Chart.data.datasets[0].data = activeData.ssp1_2_6.slice(0, index + 1);
+            co2Chart.data.datasets[1].data = activeData.ssp2_4_5.slice(0, index + 1);
+            co2Chart.data.datasets[2].data = activeData.ssp5_8_5.slice(0, index + 1);
+            co2Chart.update('none');
+        }
+
+        calculateButton.addEventListener('click', () => {
+            const numTrees = parseNumberWithUnits(treeInput.value);
+
+            if (treeInput.value.trim() === '') {
+                resultText.textContent = '나무 수를 입력해 주세요.';
+                return;
+            }
+
+            if (Number.isNaN(numTrees) || numTrees < 0) {
+                resultText.textContent = '나무 수는 0 이상의 값으로 입력해 주세요.';
+                return;
+            }
+
+            const annualPpmReduction = (numTrees * CO2_PER_TREE_TONS) / TONS_PER_PPM;
+
+            activeData.ssp1_2_6 = originalData.ssp1_2_6.map((value, index) => value - (annualPpmReduction * index));
+            activeData.ssp2_4_5 = originalData.ssp2_4_5.map((value, index) => value - (annualPpmReduction * index));
+            activeData.ssp5_8_5 = originalData.ssp5_8_5.map((value, index) => value - (annualPpmReduction * index));
+
+            resultText.innerHTML =
+                `${numTrees.toLocaleString()} 그루의 나무는 연간 약 ${formatToScientific(annualPpmReduction)} ppm의 CO₂를 지속적으로 감소시키는 것으로 가정됩니다.`;
+
+            if (!animationInterval) {
+                const lastIndex = co2Chart.data.labels.length > 0 ? co2Chart.data.labels.length - 1 : 0;
+                updateChartTo(lastIndex);
+            }
+        });
+
+        startButton.addEventListener('click', () => {
+            if (animationInterval) {
+                clearInterval(animationInterval);
+            }
+
+            currentYearIndex = 0;
+            co2Chart.data.labels = [];
+            co2Chart.data.datasets.forEach(dataset => dataset.data = []);
+            co2Chart.update('none');
+
+            startButton.disabled = true;
+            calculateButton.disabled = true;
+
+            animationInterval = setInterval(() => {
+                if (currentYearIndex >= fullLabels.length) {
+                    clearInterval(animationInterval);
+                    animationInterval = null;
+                    startButton.disabled = false;
+                    calculateButton.disabled = false;
+                    return;
+                }
+
+                updateChartTo(currentYearIndex);
+                currentYearIndex++;
+            }, 50);
+        });
+    </script>
+</body>
+</html>
